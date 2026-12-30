@@ -17,10 +17,15 @@ function getKTX2Worker(supportedTextures: TEXTURE_FORMATS[]): Worker
         ktxWorker.onmessage = (messageEvent) =>
         {
             const { err, success, url, textureOptions } = messageEvent.data;
+            const resolve = urlHash[url];
+            const reject = errorHash[url];
+
+            delete urlHash[url];
+            delete errorHash[url];
 
             if (err)
             {
-                errorHash[url](err);
+                reject?.(err);
 
                 return;
             }
@@ -30,7 +35,7 @@ function getKTX2Worker(supportedTextures: TEXTURE_FORMATS[]): Worker
                 console.warn('Failed to load KTX texture', url);
             }
 
-            urlHash[url](textureOptions);
+            resolve?.(textureOptions);
         };
 
         ktxWorker.postMessage({

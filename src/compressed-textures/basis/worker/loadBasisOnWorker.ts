@@ -16,13 +16,16 @@ function getBasisWorker(supportedTextures: TEXTURE_FORMATS[]): Worker
         basisWorker.onmessage = (messageEvent) =>
         {
             const { success, url, textureOptions } = messageEvent.data;
+            const resolve = urlHash[url];
+
+            delete urlHash[url];
 
             if (!success)
             {
                 console.warn('Failed to load Basis texture', url);
             }
 
-            urlHash[url](textureOptions);
+            resolve?.(textureOptions);
         };
 
         basisWorker.postMessage({
